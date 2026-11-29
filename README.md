@@ -1,24 +1,25 @@
 # Position-Info
 
-This is a simple Hammerspoon that lets you check your position in text fields and tables/lists.
+This is a simple [Hammerspoon 2](https://www.hammerspoon.org/2/) Spoon that lets you check your position in text fields and tables/lists.
 
-## Instillation.
+## Installation
 
-If you have Hammerspoon installed, simply open the .spoon file, and it should automatically go in the right spot.
+Add the following line to your `init.js`:
 
-To actually use the spoon, add the following two lines to your init.lua:
-
-```lua
-hs.loadSpoon("PositionInfo")
-spoon.PositionInfo:start()
+```js
+hs.spoons.use("PositionInfo", { source: "trypsynth/Position-Info", hotkeys: "default" })
 ```
 
-After this, control+shift+p will report your position when on a table or text field.
+and reload your configuration. After this, control+shift+p will report your position when on a table or text field. If VoiceOver is running, your position is spoken through VoiceOver. If not, it's spoken with the system voice.
 
-## Todo.
+Hammerspoon 2 needs Accessibility permission, and permission to control System Events, for this Spoon to work.
 
-* Some apps, like the Finder, seem to report an extra row, for some reason. As such, when you're at the bottom of a finder list, and press control+shift+p, you aren't told you're at the bottom. I haven't figured out a cause for this yet.
+To use a different hotkey, pass your own instead of `"default"`:
 
-## Credits.
+```js
+hs.spoons.use("PositionInfo", { source: "trypsynth/Position-Info", hotkeys: { speak: [["cmd", "alt"], "p"] } })
+```
+
+## Credits
 
 * Mikolaj Holysz, for helping me with the code for getting your current position in a table.
