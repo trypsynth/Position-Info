@@ -1,6 +1,5 @@
 const listRoles = ["AXTable", "AXOutline"]
 const textRoles = ["AXTextArea", "AXTextField"]
-const selectedTextRangeScript = `tell application "System Events" to tell (first process whose frontmost is true) to get value of attribute "AXSelectedTextRange" of (value of attribute "AXFocusedUIElement")`
 
 module.exports = {
 	bindings: {
@@ -9,13 +8,14 @@ module.exports = {
 	defaultHotkeys: { speak: [["ctrl", "shift"], "p"] }
 }
 
+// hs.speech.announce() is silent for background apps like Hammerspoon, so VoiceOver users hear text through VoiceOver's AppleScript instead.
 function speak(text) {
-	if (hs.application.matchingName("VoiceOver")) {
+	if (hs.speech.isVoiceOverRunning) {
 		const escaped = text.replace(/\\/g, "\\\\").replace(/"/g, "\\\"")
 		hs.osascript.applescript(`tell application "VoiceOver" to output "${escaped}"`)
 		return
 	}
-	hs.task.runAsync("/usr/bin/say", [text])
+	hs.speech.speak(text)
 }
 
 function percent(part, total) {
@@ -30,14 +30,11 @@ function speakListPosition(element) {
 	speak(`${percent(current, total)}% (item ${current} of ${total}).`)
 }
 
-// hs.ax can't bridge AXSelectedTextRange (a CFRange) to JavaScript yet, so ask System Events, which returns a 1-based [start, end].
 function speakTextPosition(element) {
 	const total = element.attributeValue("AXNumberOfCharacters")
-	hs.osascript.applescript(selectedTextRangeScript).then(({ success, result }) => {
-		if (!success) return
-		const caret = result[0] - 1
-		speak(`${percent(caret, total)} percent (Character ${caret} of ${total})`)
-	})
+	const caret = element.attributeValue("AXSelectedTextRange")?.location
+	if (caret === undefined) return
+	speak(`${percent(caret, total)} percent (Character ${caret} of ${total})`)
 }
 
 function speakPosition() {
